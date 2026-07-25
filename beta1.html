@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis Tareas</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#121212;
+    padding:15px;
+    transition:.3s;
+}
+
+.container{
+    background:#1e1e1e;
+    color:white;
+    width:420px;
+    max-width:100%;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px #0003;
+    overflow-y: auto;
+    max-height: 90vh;
+}
+
+h1, h2, h3{
+    text-align:center;
+    margin-bottom:20px;
+    color: white;
+}
+
+button,input,select,textarea{
+    padding:12px;
+    border-radius:8px;
+    font-size:16px;
+}
+
+input,select,textarea{
+    border:1px solid #444;
+    background:#333;
+    color:white;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    color:white;
+    background:#4CAF50;
+    width: 100%;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.menu button{
+    margin-bottom:10px;
+}
+
+.tema{
+    background:#333;
+    width:100%;
+    margin-bottom:15px;
+}
+
+.volver{
+    background:#777;
+    margin-bottom:15px;
+}
+
+.area{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+
+.categoria-container {
+    margin-bottom: 10px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #2b2b2b;
+}
+
+.categoria-header {
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    background: transparent;
+    color: white;
+    border: none;
+    width: 100%;
+    text-align: left;
+}
+
+.categoria-header .icono {
+    transition: transform 0.3s;
+    font-size: 14px;
+}
+
+.categoria-container.activa .categoria-header .icono {
+    transform: rotate(180deg);
+}
+
+.tareas-categoria {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: none;
+    background: #1e1e1e;
+}
+
+.categoria-container.activa .tareas-categoria {
+    display: block;
+}
+
+li{
+    background:#2b2b2b;
+    padding:12px;
+    margin: 5px 0;
+    border-radius:8px;
+    display:flex;
+    flex-direction: column;
+    gap:10px;
+    position: relative;
+}
+
+li.pinned {
+    border-left: 4px solid gold;
+}
+
+li.vencida{
+    background:#ffdada;
+    border-left:5px solid red;
+}
+
+li.completada span{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.prioridad-alta {
+    border-left: 4px solid #f44336;
+}
+
+.prioridad-media {
+    border-left: 4px solid #2196F3;
+}
+
+.prioridad-baja {
+    border-left: 4px solid #4CAF50;
+}
+
+.fecha,.aviso{
+    display:block;
+    font-size:12px;
+}
+
+.aviso{
+    font-weight:bold;
+    margin-top:5px;
+}
+
+.botones{
+    display:flex;
+    gap:5px;
+    justify-content: flex-end;
+}
+
+.completar{
+    background:#2196F3;
+}
+
+.eliminar{
+    background:#f44336;
+}
+
+.pinned-btn {
+    background: gold;
+    color: black;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: auto;
+    padding: 5px;
+}
+
+.oculto{
+    display:none;
+}
+
+.opciones-tareas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+#busqueda {
+    background: #333;
+    color: white;
+    border: 1px solid #444;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+#estadisticas-contenido {
+    margin-top: 20px;
+    padding: 15px;
+    background: #2b2b2b;
+    border-radius: 8px;
+}
+
+#estadisticas-contenido p {
+    margin: 5px 0;
+}
+
+@media(max-width:600px){
+    li{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+    .botones{
+        width:100%;
+    }
+    .botones button{
+        width:48%;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<!-- Botón de modo oscuro SOLO en el menú principal -->
+<div id="menu" class="menu">
+    <button class="tema">
+    🌙 Modo claro
+    </button>
+    <h1>Mis tareas</h1>
+    <button onclick="mostrar('tareas')">
+    📋 Tareas
+    </button>
+    <button onclick="mostrar('categorias')">
+    🏷️ Categorías
+    </button>
+    <button onclick="mostrar('papelera')">
+    🗑️ Papelera
+    </button>
+    <button onclick="mostrar('estadisticas')">
+    📊 Estadísticas
+    </button>
+</div>
+
+<!-- TAREAS -->
+<div id="tareas" class="oculto">
+    <!-- Menú de opciones de tareas -->
+    <div id="menu-tareas">
+        <button class="volver" onclick="mostrar('menu')">
+        ⬅ Volver
+        </button>
+        <h1>Tareas</h1>
+        <button onclick="mostrarOpcion('ver-tareas')">Ver tareas</button>
+        <button onclick="mostrarOpcion('anadir-tarea')">Añadir tarea</button>
+    </div>
+
+    <!-- Opción para ver tareas (oculta por defecto) -->
+    <div id="ver-tareas" class="oculto">
+        <button class="volver" onclick="mostrarOpcion('menu-tareas')">
+        ⬅ Volver
+        </button>
+        <h1>Ver tareas</h1>
+        <input id="busqueda" type="text" placeholder="Buscar tareas..." onkeyup="filtrarTareas()">
+        <select id="ordenar" onchange="ordenarTareas()">
+            <option value="nombre">Ordenar por nombre</option>
+            <option value="fecha">Ordenar por fecha</option>
+            <option value="prioridad">Ordenar por prioridad</option>
+            <option value="categoria">Ordenar por categoría</option>
+        </select>
+        <div id="lista"></div>
+    </div>
+
+    <!-- Opción para añadir tareas (oculta por defecto) -->
+    <div id="anadir-tarea" class="oculto">
+        <button class="volver" onclick="mostrarOpcion('menu-tareas')">
+        ⬅ Volver
+        </button>
+        <h1>Añadir tarea</h1>
+        <div class="area">
+            <input id="texto" placeholder="Nombre de la tarea">
+            <textarea id="nota" placeholder="Nota (opcional)" rows="3"></textarea>
+            <select id="categoria">
+                <option>Sin categoría</option>
+            </select>
+            <select id="prioridad">
+                <option value="baja">Prioridad: Baja</option>
+                <option value="media">Prioridad: Media</option>
+                <option value="alta">Prioridad: Alta</option>
+            </select>
+            <input id="fecha" type="date">
+            <button id="agregar">
+            Agregar tarea
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CATEGORIAS -->
+<div id="categorias" class="oculto">
+    <button class="volver" onclick="mostrar('menu')">
+    ⬅ Volver
+    </button>
+    <h1>Categorías</h1>
+    <div class="area">
+        <input id="nuevaCategoria" placeholder="Nueva categoría">
+        <button id="crearCategoria">
+        Crear categoría
+        </button>
+        <select id="listaCategorias">
+        </select>
+        <button id="eliminarCategoria" class="eliminar">
+        Eliminar categoría
+        </button>
+    </div>
+</div>
+
+<!-- PAPELERA -->
+<div id="papelera" class="oculto">
+    <button class="volver" onclick="mostrar('menu')">
+    ⬅ Volver
+    </button>
+    <h1>Papelera</h1>
+    <button onclick="vaciarPapelera()">Vaciar papelera</button>
+    <div id="lista-papelera"></div>
+</div>
+
+<!-- ESTADÍSTICAS -->
+<div id="estadisticas" class="oculto">
+    <button class="volver" onclick="mostrar('menu')">
+    ⬅ Volver
+    </button>
+    <h1>Estadísticas</h1>
+    <div id="estadisticas-contenido"></div>
+</div>
+
+</div>
+
+<script>
+// Elementos del DOM
+const menu = document.getElementById("menu");
+const tareas = document.getElementById("tareas");
+const categorias = document.getElementById("categorias");
+const papelera = document.getElementById("papelera");
+const estadisticas = document.getElementById("estadisticas");
+const menuTareas = document.getElementById("menu-tareas");
+const verTareas = document.getElementById("ver-tareas");
+const anadirTarea = document.getElementById("anadir-tarea");
+const listaPapelera = document.getElementById("lista-papelera");
+const estadisticasContenido = document.getElementById("estadisticas-contenido");
+
+// Inicializar localStorage si no existe
+if (!localStorage.getItem("tareas")) {
+    localStorage.setItem("tareas", JSON.stringify([]));
+}
+if (!localStorage.getItem("categorias")) {
+    localStorage.setItem("categorias", JSON.stringify([]));
+}
+if (!localStorage.getItem("papelera")) {
+    localStorage.setItem("papelera", JSON.stringify([]));
+}
+
+function mostrar(seccion) {
+    menu.classList.add("oculto");
+    tareas.classList.add("oculto");
+    categorias.classList.add("oculto");
+    papelera.classList.add("oculto");
+    estadisticas.classList.add("oculto");
+    document.getElementById(seccion).classList.remove("oculto");
+    // Si se muestra tareas, mostrar por defecto el menú de opciones de tareas
+    if (seccion === "tareas") {
+        mostrarOpcion("menu-tareas");
+    } else if (seccion === "papelera") {
+        cargarPapelera();
+    } else if (seccion === "estadisticas") {
+        cargarEstadisticas();
+    }
+}
+
+// Función para mostrar opciones dentro de tareas
+function mostrarOpcion(opcion) {
+    menuTareas.classList.add("oculto");
+    verTareas.classList.add("oculto");
+    anadirTarea.classList.add("oculto");
+    document.getElementById(opcion).classList.remove("oculto");
+    if (opcion === "ver-tareas") {
+        cargarTareas();
+    }
+}
+
+// Modo oscuro/claro
+document.querySelector(".tema").onclick = function() {
+    document.body.classList.toggle("claro");
+    const boton = document.querySelector(".tema");
+    if (document.body.classList.contains("claro")) {
+        boton.textContent = "🌙 Modo oscuro";
+    } else {
+        boton.textContent = "☀️ Modo claro";
+    }
+};
+
+// Elementos de tareas
+const texto = document.getElementById("texto");
+const nota = document.getElementById("nota");
+const fecha = document.getElementById("fecha");
+const categoriaSelect = document.getElementById("categoria");
+const prioridadSelect = document.getElementById("prioridad");
+const lista = document.getElementById("lista");
+const busqueda = document.getElementById("busqueda");
+const ordenar = document.getElementById("ordenar");
+
+// Elementos de categorías
+const nuevaCategoria = document.getElementById("nuevaCategoria");
+const crearCategoria = document.getElementById("crearCategoria");
+const listaCategorias = document.getElementById("listaCategorias");
+const eliminarCategoria = document.getElementById("eliminarCategoria");
+
+// Funciones de categorías
+function guardarCategorias() {
+    let datos = [];
+    document.querySelectorAll("#listaCategorias option").forEach(o => {
+        datos.push(o.value);
+    });
+    localStorage.setItem("categorias", JSON.stringify(datos));
+}
+
+function cargarCategorias() {
+    let datos = JSON.parse(localStorage.getItem("categorias")) || [];
+    datos.forEach(c => {
+        agregarCategoria(c);
+    });
+}
+
+function agregarCategoria(nombre) {
+    // Evitar duplicados
+    if (Array.from(listaCategorias.options).some(o => o.value === nombre)) return;
+
+    let op1 = document.createElement("option");
+    op1.value = nombre;
+    op1.textContent = nombre;
+    listaCategorias.appendChild(op1);
+
+    let op2 = document.createElement("option");
+    op2.value = nombre;
+    op2.textContent = nombre;
+    categoriaSelect.appendChild(op2);
+}
+
+crearCategoria.onclick = function() {
+    let nombre = nuevaCategoria.value.trim();
+    if (nombre == "") return;
+    agregarCategoria(nombre);
+    guardarCategorias();
+    nuevaCategoria.value = "";
+};
+
+eliminarCategoria.onclick = function() {
+    let nombre = listaCategorias.value;
+    if (nombre === "Sin categoría" || !confirm("¿Eliminar categoría?")) return;
+
+    // Elimina la categoría de los selects
+    document.querySelectorAll("option").forEach(o => {
+        if (o.value == nombre) {
+            o.remove();
+        }
+    });
+
+    // Elimina el contenedor de la categoría y sus tareas
+    const catContainer = document.querySelector(`.categoria-container[data-categoria="${nombre}"]`);
+    if (catContainer) catContainer.remove();
+
+    // Elimina las tareas de esa categoría del localStorage
+    let tareasGuardadas = JSON.parse(localStorage.getItem("tareas")) || [];
+    tareasGuardadas = tareasGuardadas.filter(t => t.categoria !== nombre);
+    localStorage.setItem("tareas", JSON.stringify(tareasGuardadas));
+
+    guardarCategorias();
+};
+
+// Funciones de tareas
+function crearEstructuraCategorias() {
+    const listaDiv = document.getElementById("lista");
+    listaDiv.innerHTML = "";
+
+    // Obtiene todas las categorías existentes (incluyendo "Sin categoría")
+    const categorias = ["Sin categoría"];
+    document.querySelectorAll("#categoria option").forEach(o => {
+        if (o.value !== "Sin categoría" && !categorias.includes(o.value)) {
+            categorias.push(o.value);
+        }
+    });
+
+    // También revisa las tareas guardadas para incluir categorías que ya no están en el select
+    const tareasGuardadas = JSON.parse(localStorage.getItem("tareas")) || [];
+    tareasGuardadas.forEach(t => {
+        if (t.categoria && !categorias.includes(t.categoria)) {
+            categorias.push(t.categoria);
+        }
+    });
+
+    // Crea un contenedor para cada categoría
+    categorias.forEach(cat => {
+        const catDiv = document.createElement("div");
+        catDiv.className = "categoria-container";
+        catDiv.dataset.categoria = cat;
+        catDiv.innerHTML = `
+            <button class="categoria-header" onclick="toggleCategoria('${cat}')">
+                <span>${cat}</span>
+                <span class="icono">▼</span>
+            </button>
+            <ul class="tareas-categoria" data-categoria="${cat}"></ul>
+        `;
+        listaDiv.appendChild(catDiv);
+    });
+}
+
+function toggleCategoria(categoria) {
+    const container = document.querySelector(`.categoria-container[data-categoria="${categoria}"]`);
+    container.classList.toggle("activa");
+}
+
+function crearTarea(nombre, fechaTarea, categoriaTarea, prioridad, nota, completa = false, pinned = false) {
+    // Asegúrate de que exista el contenedor de la categoría
+    let ul = document.querySelector(`.tareas-categoria[data-categoria="${categoriaTarea}"]`);
+    if (!ul) {
+        // Si no existe, créalo
+        const catDiv = document.createElement("div");
+        catDiv.className = "categoria-container";
+        catDiv.dataset.categoria = categoriaTarea;
+        catDiv.innerHTML = `
+            <button class="categoria-header" onclick="toggleCategoria('${categoriaTarea}')">
+                <span>${categoriaTarea}</span>
+                <span class="icono">▼</span>
+            </button>
+            <ul class="tareas-categoria" data-categoria="${categoriaTarea}"></ul>
+        `;
+        lista.appendChild(catDiv);
+        ul = catDiv.querySelector(".tareas-categoria");
+    }
+
+    const li = document.createElement("li");
+    li.dataset.fecha = fechaTarea;
+    li.dataset.prioridad = prioridad;
+    li.dataset.categoria = categoriaTarea;
+    li.dataset.nota = nota || "";
+
+    if (completa) li.classList.add("completada");
+    if (pinned) li.classList.add("pinned");
+    li.classList.add(`prioridad-${prioridad}`);
+
+    li.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span>${nombre}</span>
+                <small class="fecha">Vence: ${fechaTarea || "Sin fecha"}</small>
+                <small class="aviso"></small>
+                ${nota ? `<small class="nota">Nota: ${nota}</small>` : ''}
+            </div>
+            <button class="pinned-btn" onclick="togglePinned(this)">📌</button>
+        </div>
+        <div class="botones">
+            <button class="completar">✔</button>
+            <button class="eliminar">✖</button>
+        </div>
+    `;
+    ul.appendChild(li);
+    revisarFechas();
+}
+
+function guardarTareas() {
+    let datos = [];
+    document.querySelectorAll("#lista .tareas-categoria").forEach(ul => {
+        const categoria = ul.dataset.categoria;
+        ul.querySelectorAll("li").forEach(li => {
+            datos.push({
+                nombre: li.querySelector("span").textContent,
+                fecha: li.dataset.fecha,
+                categoria: categoria,
+                prioridad: li.dataset.prioridad,
+                nota: li.dataset.nota,
+                completa: li.classList.contains("completada"),
+                pinned: li.classList.contains("pinned")
+            });
+        });
+    });
+    localStorage.setItem("tareas", JSON.stringify(datos));
+}
+
+function cargarTareas() {
+    const datos = JSON.parse(localStorage.getItem("tareas")) || [];
+    // Primero crea la estructura de categorías
+    crearEstructuraCategorias();
+    // Luego carga las tareas
+    datos.forEach(t => {
+        crearTarea(t.nombre, t.fecha, t.categoria, t.prioridad, t.nota, t.completa, t.pinned);
+    });
+    ordenarTareas();
+}
+
+function togglePinned(button) {
+    const li = button.closest("li");
+    li.classList.toggle("pinned");
+    guardarTareas();
+}
+
+function filtrarTareas() {
+    const busqueda = busqueda.value.toLowerCase();
+    document.querySelectorAll("#lista li").forEach(li => {
+        const nombre = li.querySelector("span").textContent.toLowerCase();
+        if (nombre.includes(busqueda)) {
+            li.style.display = "flex";
+        } else {
+            li.style.display = "none";
+        }
+    });
+}
+
+function ordenarTareas() {
+    const criterio = ordenar.value;
+    const listaDiv = document.getElementById("lista");
+    const categorias = Array.from(listaDiv.querySelectorAll(".categoria-container"));
+
+    categorias.forEach(catDiv => {
+        const ul = catDiv.querySelector(".tareas-categoria");
+        const tareas = Array.from(ul.querySelectorAll("li"));
+
+        tareas.sort((a, b) => {
+            if (criterio === "nombre") {
+                return a.querySelector("span").textContent.localeCompare(b.querySelector("span").textContent);
+            } else if (criterio === "fecha") {
+                const fechaA = a.dataset.fecha || "9999-12-31";
+                const fechaB = b.dataset.fecha || "9999-12-31";
+                return new Date(fechaA) - new Date(fechaB);
+            } else if (criterio === "prioridad") {
+                const prioridadA = a.dataset.prioridad;
+                const prioridadB = b.dataset.prioridad;
+                const ordenPrioridad = { alta: 1, media: 2, baja: 3 };
+                return ordenPrioridad[prioridadA] - ordenPrioridad[prioridadB];
+            } else if (criterio === "categoria") {
+                return a.dataset.categoria.localeCompare(b.dataset.categoria);
+            }
+        });
+
+        // Limpiar y volver a añadir las tareas ordenadas
+        ul.innerHTML = "";
+        tareas.forEach(li => ul.appendChild(li));
+    });
+}
+
+// Papelera
+function moverAPapelera(li) {
+    const nombre = li.querySelector("span").textContent;
+    const fecha = li.dataset.fecha;
+    const categoria = li.dataset.categoria;
+    const prioridad = li.dataset.prioridad;
+    const nota = li.dataset.nota;
+    const completa = li.classList.contains("completada");
+    const pinned = li.classList.contains("pinned");
+
+    let papelera = JSON.parse(localStorage.getItem("papelera")) || [];
+    papelera.push({ nombre, fecha, categoria, prioridad, nota, completa, pinned });
+    localStorage.setItem("papelera", JSON.stringify(papelera));
+
+    li.remove();
+    guardarTareas();
+}
+
+function cargarPapelera() {
+    const listaPapeleraDiv = document.getElementById("lista-papelera");
+    listaPapeleraDiv.innerHTML = "";
+
+    const papelera = JSON.parse(localStorage.getItem("papelera")) || [];
+
+    if (papelera.length === 0) {
+        listaPapeleraDiv.innerHTML = "<p>La papelera está vacía.</p>";
+        return;
+    }
+
+    papelera.forEach(t => {
+        const li = document.createElement("li");
+        li.dataset.fecha = t.fecha;
+        li.dataset.prioridad = t.prioridad;
+        li.dataset.categoria = t.categoria;
+        li.dataset.nota = t.nota || "";
+
+        if (t.completa) li.classList.add("completada");
+        if (t.pinned) li.classList.add("pinned");
+        li.classList.add(`prioridad-${t.prioridad}`);
+
+        li.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span>${t.nombre}</span>
+                    <small class="fecha">Vence: ${t.fecha || "Sin fecha"}</small>
+                    <small class="aviso"></small>
+                    ${t.nota ? `<small class="nota">Nota: ${t.nota}</small>` : ''}
+                </div>
+            </div>
+            <div class="botones">
+                <button class="restaurar" onclick="restaurarTarea(this)">🔄 Restaurar</button>
+                <button class="eliminar" onclick="eliminarDefinitivamente(this)">🗑️ Eliminar</button>
+            </div>
+        `;
+        listaPapeleraDiv.appendChild(li);
+    });
+}
+
+function restaurarTarea(button) {
+    const li = button.closest("li");
+    const nombre = li.querySelector("span").textContent;
+    const fecha = li.dataset.fecha;
+    const categoria = li.dataset.categoria;
+    const prioridad = li.dataset.prioridad;
+    const nota = li.dataset.nota;
+    const completa = li.classList.contains("completada");
+    const pinned = li.classList.contains("pinned");
+
+    // Añadir a tareas
+    crearTarea(nombre, fecha, categoria, prioridad, nota, completa, pinned);
+    guardarTareas();
+
+    // Eliminar de papelera
+    const papelera = JSON.parse(localStorage.getItem("papelera")) || [];
+    const index = papelera.findIndex(t =>
+        t.nombre === nombre &&
+        t.fecha === fecha &&
+        t.categoria === categoria &&
+        t.prioridad === prioridad
+    );
+    if (index !== -1) {
+        papelera.splice(index, 1);
+        localStorage.setItem("papelera", JSON.stringify(papelera));
+    }
+
+    li.remove();
+    cargarPapelera();
+}
+
+function eliminarDefinitivamente(button) {
+    const li = button.closest("li");
+    const nombre = li.querySelector("span").textContent;
+    const fecha = li.dataset.fecha;
+    const categoria = li.dataset.categoria;
+    const prioridad = li.dataset.prioridad;
+
+    const papelera = JSON.parse(localStorage.getItem("papelera")) || [];
+    const nuevaPapelera = papelera.filter(t =>
+        !(t.nombre === nombre && t.fecha === fecha && t.categoria === categoria && t.prioridad === prioridad)
+    );
+    localStorage.setItem("papelera", JSON.stringify(nuevaPapelera));
+
+    li.remove();
+    cargarPapelera();
+}
+
+function vaciarPapelera() {
+    if (confirm("¿Estás seguro de que quieres vaciar la papelera?")) {
+        localStorage.setItem("papelera", JSON.stringify([]));
+        cargarPapelera();
+    }
+}
+
+// Estadísticas
+function cargarEstadisticas() {
+    const tareas = JSON.parse(localStorage.getItem("tareas")) || [];
+    const papeleraTareas = JSON.parse(localStorage.getItem("papelera")) || [];
+
+    const totalTareas = tareas.length;
+    const completadas = tareas.filter(t => t.completa).length;
+    const pendientes = totalTareas - completadas;
+    const porCategoria = {};
+    tareas.forEach(t => {
+        if (!porCategoria[t.categoria]) {
+            porCategoria[t.categoria] = 0;
+        }
+        porCategoria[t.categoria]++;
+    });
+
+    const porPrioridad = {
+        alta: tareas.filter(t => t.prioridad === "alta").length,
+        media: tareas.filter(t => t.prioridad === "media").length,
+        baja: tareas.filter(t => t.prioridad === "baja").length
+    };
+
+    let html = `
+        <h2>Resumen</h2>
+        <p>📌 Tareas totales: ${totalTareas}</p>
+        <p>✅ Completadas: ${completadas}</p>
+        <p>⏳ Pendientes: ${pendientes}</p>
+        <p>🗑️ En papelera: ${papeleraTareas.length}</p>
+
+        <h2>Por categoría</h2>
+        ${Object.entries(porCategoria).map(([categoria, count]) => `<p>${categoria}: ${count}</p>`).join("")}
+
+        <h2>Por prioridad</h2>
+        <p>🔴 Alta: ${porPrioridad.alta}</p>
+        <p>🟡 Media: ${porPrioridad.media}</p>
+        <p>🟢 Baja: ${porPrioridad.baja}</p>
+    `;
+
+    estadisticasContenido.innerHTML = html;
+}
+
+// Eventos
+document.getElementById("agregar").onclick = function() {
+    if (texto.value.trim() == "") return;
+    crearTarea(texto.value, fecha.value, categoriaSelect.value, prioridadSelect.value, nota.value);
+    guardarTareas();
+    texto.value = "";
+    nota.value = "";
+    fecha.value = "";
+    mostrarOpcion('menu-tareas');
+};
+
+document.getElementById("lista").onclick = function(e) {
+    let li = e.target.closest("li");
+    if (!li) return;
+
+    if (e.target.classList.contains("completar")) {
+        li.classList.toggle("completada");
+        guardarTareas();
+    }
+    if (e.target.classList.contains("eliminar")) {
+        if (confirm("¿Mover esta tarea a la papelera?")) {
+            moverAPapelera(li);
+        }
+    }
+};
+
+// Fechas Colombia
+function revisarFechas() {
+    let hoy = new Date(
+        new Date().toLocaleString("en-US", { timeZone: "America/Bogota" })
+    );
+    hoy.setHours(0, 0, 0, 0);
+
+    document.querySelectorAll("#lista li, #lista-papelera li").forEach(li => {
+        if (li.dataset.fecha) {
+            let p = li.dataset.fecha.split("-");
+            let limite = new Date(p[0], p[1]-1, p[2]);
+            limite.setHours(0, 0, 0, 0);
+            let dias = Math.ceil((limite - hoy) / (1000 * 60 * 60 * 24));
+            let aviso = li.querySelector(".aviso");
+
+            if (dias < 0) {
+                li.classList.add("vencida");
+                aviso.textContent = "🔴 Vencida hace " + Math.abs(dias) + " días";
+            } else if (dias == 0) {
+                aviso.textContent = "🟡 Vence hoy";
+            } else {
+                aviso.textContent = "🟢 Vence en " + dias + " días";
+            }
+        }
+    });
+}
+
+// CSS para modo claro
+const estiloClaro = document.createElement('style');
+estiloClaro.textContent = `
+    body.claro {
+        background: #e6e6e6;
+    }
+    body.claro .container {
+        background: white;
+        color: #333;
+    }
+    body.claro input,
+    body.claro select,
+    body.claro textarea {
+        background: white;
+        color: #333;
+        border: 1px solid #ccc;
+    }
+    body.claro .categoria-container {
+        background: #f0f0f0;
+    }
+    body.claro .categoria-header {
+        color: #333;
+    }
+    body.claro .tareas-categoria {
+        background: #f9f9f9;
+    }
+    body.claro li {
+        background: #f4f4f4;
+    }
+    body.claro li.pinned {
+        border-left: 4px solid gold;
+    }
+    body.claro .prioridad-alta {
+        border-left: 4px solid #f44336;
+    }
+    body.claro .prioridad-media {
+        border-left: 4px solid #2196F3;
+    }
+    body.claro .prioridad-baja {
+        border-left: 4px solid #4CAF50;
+    }
+    body.claro h1, body.claro h2, body.claro h3 {
+        color: #333;
+    }
+    body.claro button {
+        color: #333;
+    }
+    body.claro #busqueda {
+        background: white;
+        color: #333;
+        border: 1px solid #ccc;
+    }
+    body.claro #estadisticas-contenido {
+        background: #f0f0f0;
+        color: #333;
+    }
+`;
+document.head.appendChild(estiloClaro);
+
+window.onload = function() {
+    cargarCategorias();
+    cargarTareas();
+    revisarFechas();
+};
+
+setInterval(revisarFechas, 60000);
+</script>
+</body>
+</html>
